@@ -14,8 +14,7 @@
   "prepare": {
     "program": ["Unchained.exe", "Unchained.AppImage"],
     "args": ["--prepare", "--game", "{game}"],
-    "label": "Your copy checked, and the game's code built from it on this PC",
-    "timeout": 3600
+    "label": "Your copy checked, and the game's code built from it on this PC"
   },
   "start": {
     "program": ["Unchained.exe", "Unchained.AppImage"],
