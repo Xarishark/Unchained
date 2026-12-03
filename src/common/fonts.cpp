@@ -33,7 +33,7 @@ const wchar_t* Bundled(const std::wstring& name, bool bold) {
 std::filesystem::path File(const wchar_t* windows_file, bool bold) {
     std::wstring name = windows_file;
     std::filesystem::path bundled = Bundled(name, bold);
-    for (const auto& dir : {app::DataDir(), app::ExeDir()}) {
+    for (const auto& dir : {app::DataDir(), app::ResourceDir()}) {
         std::filesystem::path own = dir / "fonts" / bundled;
         if (Exists(own)) return own;
     }

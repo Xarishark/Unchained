@@ -220,8 +220,14 @@ void Plate(Canvas& cv, const std::wstring& name) {
 // a key cap with the bound key's name
 void KeyCap(Canvas& cv, const std::string& key) {
     static const std::pair<const char*, const wchar_t*> kShort[] = {
+#ifdef __APPLE__
+        // as a Mac keyboard labels them: return, delete, option
+        {"Space", L"Space"}, {"Enter", L"Return"}, {"Escape", L"Esc"}, {"Backspace", L"Del"}, {"LShift", L"Shift"},
+        {"RShift", L"Shift"}, {"LCtrl", L"Ctrl"}, {"RCtrl", L"Ctrl"}, {"LAlt", L"Opt"}, {"RAlt", L"Opt"},
+#else
         {"Space", L"Space"}, {"Enter", L"Enter"}, {"Escape", L"Esc"}, {"Backspace", L"Bksp"}, {"LShift", L"Shift"},
         {"RShift", L"Shift"}, {"LCtrl", L"Ctrl"}, {"RCtrl", L"Ctrl"}, {"LAlt", L"Alt"}, {"RAlt", L"Alt"},
+#endif
         {"Mouse1", L"LMB"}, {"Mouse2", L"RMB"}, {"Mouse3", L"MMB"}, {"Mouse4", L"M4"}, {"Mouse5", L"M5"},
         {"Up", L"↑"}, {"Down", L"↓"}, {"Left", L"←"}, {"Right", L"→"}, {"Tab", L"Tab"}};
     std::wstring label;
