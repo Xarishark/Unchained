@@ -41,7 +41,27 @@
         {"name": "linux-portable", "displayName": "Linux Release for the AppImage (in an Ubuntu 22.04 container)",
          "inherits": "linux-base",
          "cacheVariables": {"CMAKE_BUILD_TYPE": "Release", "XBE_FETCH_GLSLANG": "ON",
-                            "CMAKE_EXE_LINKER_FLAGS": "-static-libstdc++"}}
+                            "CMAKE_EXE_LINKER_FLAGS": "-static-libstdc++"}},
+        {
+            "name": "macos-base",
+            "hidden": true,
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/out/build/${presetName}",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "clang",
+                "CMAKE_CXX_COMPILER": "clang++",
+                "CMAKE_OSX_ARCHITECTURES": "arm64",
+                "CMAKE_OSX_DEPLOYMENT_TARGET": "14.0",
+                "CMAKE_C_FLAGS": "-mcpu=apple-m1",
+                "CMAKE_CXX_FLAGS": "-mcpu=apple-m1",
+                "XBE_FETCH_GLSLANG": "ON"
+            },
+            "condition": {"type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin"}
+        },
+        {"name": "macos-release", "displayName": "macOS Release (Apple Silicon)", "inherits": "macos-base",
+         "cacheVariables": {"CMAKE_BUILD_TYPE": "Release"}},
+        {"name": "macos-relwithdebinfo", "displayName": "macOS RelWithDebInfo (Apple Silicon)", "inherits": "macos-base",
+         "cacheVariables": {"CMAKE_BUILD_TYPE": "RelWithDebInfo"}}
     ],
     "buildPresets": [
         {"name": "debug", "configurePreset": "debug"},
@@ -49,6 +69,8 @@
         {"name": "relwithdebinfo", "configurePreset": "relwithdebinfo"},
         {"name": "linux-release", "configurePreset": "linux-release"},
         {"name": "linux-relwithdebinfo", "configurePreset": "linux-relwithdebinfo"},
-        {"name": "linux-portable", "configurePreset": "linux-portable"}
+        {"name": "linux-portable", "configurePreset": "linux-portable"},
+        {"name": "macos-release", "configurePreset": "macos-release"},
+        {"name": "macos-relwithdebinfo", "configurePreset": "macos-relwithdebinfo"}
     ]
 }
