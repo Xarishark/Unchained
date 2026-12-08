@@ -9,6 +9,7 @@
 | `Unchained-0.1.4-Windows-x64-Setup.exe` | Windows 10 / 11: the installer (for your user only, no admin) |
 | `Unchained-0.1.4-Windows-x64.zip` | Windows: portable, extract and run |
 | `Unchained-0.1.4-Linux-x86_64.AppImage` | Linux and Steam Deck: one file, everything inside |
+| `unchained-0.1.4-macos-arm64.zip` | macOS on Apple Silicon (M1 or newer, macOS 14 or newer): Unchained.app, new in 0.1.4. See [macOS](https://github.com/devall96/Unchained/blob/main/docs/macos.md) |
 | `SHA256SUMS.txt` | Checksums |
 
 Unchained isn't code-signed yet, so Windows SmartScreen may warn on the first run (More info → Run anyway).

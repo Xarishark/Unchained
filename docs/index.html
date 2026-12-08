@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Unchained: Whiplash on PC</title>
-  <meta name="description" content="Unchained: a native Windows and Linux port of Whiplash (original Xbox, 2003), made by static recompilation. Full resolution, real widescreen, FSR 1, Vulkan, controller prompts and a Configuration app. Bring your own copy of the game.">
+  <meta name="description" content="Unchained: a native Windows, Linux and macOS port of Whiplash (original Xbox, 2003), made by static recompilation. Full resolution, real widescreen, FSR 1, Vulkan, controller prompts and a Configuration app. Bring your own copy of the game.">
   <link rel="canonical" href="https://devall96.github.io/Unchained/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Devall96">
   <meta property="og:title" content="Unchained: Whiplash on PC">
-  <meta property="og:description" content="Whiplash (original Xbox, 2003) recompiled into a native Windows and Linux game. Bring your own copy.">
+  <meta property="og:description" content="Whiplash (original Xbox, 2003) recompiled into a native Windows, Linux and macOS game. Bring your own copy.">
   <meta property="og:url" content="https://devall96.github.io/Unchained/">
   <meta property="og:image" content="https://devall96.github.io/Unchained/art/social-card.png">
   <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
   <meta property="og:image:alt" content="Unchained: Whiplash on PC">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Unchained: Whiplash on PC">
-  <meta name="twitter:description" content="Whiplash (original Xbox, 2003) recompiled into a native Windows and Linux game. Bring your own copy.">
+  <meta name="twitter:description" content="Whiplash (original Xbox, 2003) recompiled into a native Windows, Linux and macOS game. Bring your own copy.">
   <meta name="twitter:image" content="https://devall96.github.io/Unchained/art/social-card.png">
   <link rel="icon" href="art/icon.png" type="image/png">
   <meta name="theme-color" content="#051618">
@@ -260,10 +260,14 @@
 
   <!-- ===================================================== hero -->
   <div class="hero" id="download">
-    <div class="eyebrow">STATIC RECOMPILATION &nbsp;//&nbsp; RELEASE 0.1.4 &nbsp;//&nbsp; WINDOWS + LINUX</div>
+    <div class="eyebrow">STATIC RECOMPILATION &nbsp;//&nbsp; RELEASE 0.1.4 &nbsp;//&nbsp; WINDOWS + LINUX + MACOS</div>
     <h1 class="word">Unchained</h1>
-    <p class="tag">Whiplash, the 2003 original Xbox game, rebuilt as a native PC game for Windows and Linux.</p>
+    <p class="tag">Whiplash, the 2003 original Xbox game, rebuilt as a native game for Windows, Linux and Apple Silicon Macs.</p>
     <p class="lead">The game's own Xbox code is translated ahead of time into a native program, so no emulator runs it. On top sits what a good PC release should have: your screen's full resolution, real widescreen and ultrawide, a HUD at the screen's edges, AMD FSR 1, a Vulkan renderer with no shader stutter on later starts, button prompts for the controller in your hands, an in-game settings menu and a Configuration app that sets it all up from <b>your own copy of the game</b>.</p>
+
+    <div class="frame" id="mac-news" style="margin:28px 0 0"><div class="tab">New: macOS</div><div class="box"><div class="in">
+      <p><b style="color:var(--white)">Unchained now runs natively on Apple Silicon Macs.</b> On your Mac, the game's code is recompiled for Apple Silicon, and it draws with the same Vulkan renderer as on PC, on Apple's Metal through MoltenVK. The compiler and MoltenVK come inside the app, so there's nothing else to install. It's been played on a MacBook Air M4, from the first start to the lobby, at 60 fps. Needs an M1 or newer and macOS 14 or newer. <a href="#start">Getting started on a Mac</a>.</p>
+    </div></div></div>
 
     <div class="downloads">
       <a class="dl primary" href="https://github.com/devall96/Unchained/releases/latest/download/Unchained-0.1.4-Windows-x64-Setup.exe">
@@ -276,6 +280,11 @@
         <div class="name">Unchained-0.1.4-Linux-x86_64.AppImage</div>
         <div class="meta">150 MB · one file, everything inside</div>
       </a>
+      <a class="dl" href="https://github.com/devall96/Unchained/releases/latest/download/unchained-0.1.4-macos-arm64.zip">
+        <div class="os">MACOS &nbsp;·&nbsp; APPLE SILICON</div>
+        <div class="name">unchained-0.1.4-macos-arm64.zip</div>
+        <div class="meta">56 MB · M1 or newer, macOS 14 or newer</div>
+      </a>
       <a class="dl" href="https://github.com/devall96/Unchained/releases/latest/download/Unchained-0.1.4-Windows-x64.zip">
         <div class="os">WINDOWS &nbsp;·&nbsp; PORTABLE</div>
         <div class="name">Unchained-0.1.4-Windows-x64.zip</div>
@@ -286,7 +295,7 @@
 
     <div class="stats" aria-label="At a glance">
       <div class="stat"><b>25,805</b><span>GAME FUNCTIONS RECOMPILED</span></div>
-      <div class="stat"><b>2</b><span>SYSTEMS: WINDOWS + LINUX</span></div>
+      <div class="stat"><b>3</b><span>SYSTEMS: WINDOWS + LINUX + MACOS</span></div>
       <div class="stat"><b>65%</b><span>OF THE PC FEATURE LIST DONE</span></div>
       <div class="stat"><b>0</b><span>GAME FILES IN THE DOWNLOAD</span></div>
     </div>
@@ -319,20 +328,21 @@
   <!-- ===================================================== testers -->
   <section id="testers">
     <div class="sec-head"><h2 class="word">Testers wanted</h2><p>ONE PC SO FAR. YOURS WOULD MAKE TWO.</p></div>
-    <p class="intro">Everything so far has run on exactly one computer: an AMD Ryzen 7 7800X3D with a Radeon RX 9070 XT, on Windows 11 and Ubuntu 26.04. That says very little about how Unchained does on yours. If you own the game and have an evening, a report, even "it worked fine", would help a great deal.</p>
+    <p class="intro">Everything so far has run on exactly one computer: an AMD Ryzen 7 7800X3D with a Radeon RX 9070 XT, on Windows 11 and Ubuntu 26.04, plus a MacBook Air M4 for macOS. That says very little about how Unchained does on yours. If you own the game and have an evening, a report, even "it worked fine", would help a great deal.</p>
     <div class="grid">
       <div class="frame"><div class="tab">Never tested on</div><div class="box"><div class="in">
         <ul class="ticks">
           <li><b>NVIDIA graphics</b>, any generation, and <b>Intel</b> Arc or integrated graphics. The Vulkan renderer has only met AMD's drivers.</li>
           <li><b>Steam Deck</b> and other PC handhelds (ROG Ally, Legion Go). It should work; nobody has tried.</li>
           <li><b>Laptops</b>, older or slower PCs, and Linux distros and desktops beyond Ubuntu.</li>
+          <li><b>Other Macs</b>: M1, M2 and M3 chips, Pro and Max models, macOS 14 and 15. Only one MacBook Air M4 so far.</li>
           <li><b>Controllers</b> other than an Xbox pad: DualSense, DualShock 4, Switch Pro, 8BitDo, generic pads.</li>
           <li><b>Ultrawide</b> (21:9, 32:9) and <b>16:10</b> screens, high refresh rates, G-Sync and FreeSync, several monitors.</li>
         </ul>
       </div></div></div>
       <div class="frame"><div class="tab">How to help</div><div class="box"><div class="in">
         <ol class="steps">
-          <li><b>Download</b> the installer or the AppImage above and set it up with your copy of the game.</li>
+          <li><b>Download</b> the installer, the AppImage or the Mac zip above and set it up with your copy of the game.</li>
           <li><b>Play a level</b>, ideally one past the first few, and note anything that looks, sounds or plays wrong.</li>
           <li><b>Open a <a href="https://github.com/devall96/Unchained/issues/new/choose">bug report</a></b> with your system, GPU and driver, where it happened, a screenshot (F12) and the newest log from the <code>logs</code> folder. The form walks you through it.</li>
         </ol>
@@ -370,7 +380,7 @@
       </div></div></div>
       <div class="frame"><div class="tab">Smoothness</div><div class="box"><div class="in">
         <ul class="ticks">
-          <li><b>Vulkan by default</b> on both systems, Direct3D 12 as the fallback on Windows. In frame-time tests Vulkan's lows matched or beat D3D12's everywhere.</li>
+          <li><b>Vulkan by default</b> on every system (through MoltenVK on a Mac), Direct3D 12 as the fallback on Windows. In frame-time tests Vulkan's lows matched or beat D3D12's everywhere.</li>
           <li><b>No shader stutter after the first start</b>: shaders are kept, and every graphics pipeline is made ahead in the background.</li>
           <li><b>VSync modes</b>: off, on, adaptive, fast and VRR for G-Sync and FreeSync.</li>
           <li><b>Performance overlay (F10)</b>: frame times, 1% and 0.1% lows, hitches.</li>
@@ -380,7 +390,7 @@
         <ul class="ticks">
           <li><b>In-game menu (F1, or Back + Start)</b> with every option the Configuration app has, applied as you play.</li>
           <li><b>Configuration app</b> in a lab-terminal look of its own: pick your disc image or folder, it checks and copies, builds the code with its progress on screen, then PLAY.</li>
-          <li><b>The same windows and fonts</b> on Windows and Linux.</li>
+          <li><b>The same windows and fonts</b> on Windows, Linux and macOS.</li>
         </ul>
       </div></div></div>
       <div class="frame"><div class="tab">Controls, saves, extras</div><div class="box"><div class="in">
@@ -440,14 +450,14 @@
       <table>
         <tr><th>Part</th><th>Status</th></tr>
         <tr><td>Boots, menus, saves</td><td class="ok">Works</td></tr>
-        <tr><td>Opening levels (training lab, lobby)</td><td class="ok">Played through on Windows and Linux</td></tr>
+        <tr><td>Opening levels (training lab, lobby)</td><td class="ok">Played through on Windows and Linux; they run on macOS too</td></tr>
         <tr><td>The rest of the game</td><td class="unk">Not played on Unchained yet. <a href="#testers">Help wanted</a>.</td></tr>
         <tr><td>Music and sound effects</td><td class="ok">Work</td></tr>
         <tr><td>Spoken dialogue</td><td class="warnc">Some of the partner character's lines don't play yet</td></tr>
         <tr><td>Windows, Vulkan with D3D12 fallback</td><td class="ok">Tested on one AMD PC</td></tr>
         <tr><td>Linux AppImage</td><td class="ok">Tested on Ubuntu 26.04; reaches the title on Ubuntu 24.04, Fedora and Arch</td></tr>
         <tr><td>Steam Deck</td><td class="unk">Should work, untested</td></tr>
-        <tr><td>macOS</td><td class="unk">On the <a href="#roadmap">roadmap</a></td></tr>
+        <tr><td>macOS (Apple Silicon)</td><td class="ok">Tested on a MacBook Air M4: first start, the opening and the lobby at 60 fps</td></tr>
       </table>
     </div></div></div>
     <p class="fine">What doesn't work yet is listed under <a href="#issues">Known issues</a>.</p>
@@ -470,6 +480,7 @@
         <li><b>The very first start</b> compiles shaders as it goes, so the first loading-screen cuts hitch once. From the second start they're gone.</li>
         <li><b>Some rooms are darker and greener than you may remember.</b> That's the original Xbox version's own lighting; the PS2 version lights characters more brightly. An optional brighter look is on the roadmap.</li>
         <li><b>Not code-signed yet</b>, so Windows SmartScreen warns on the first run.</li>
+        <li><b>On a Mac, it isn't notarised yet</b>, so the first time macOS asks you to allow it under System Settings, Privacy &amp; Security. Intel Macs aren't supported.</li>
       </ul>
       <p class="fine">Found something else? Please <a href="https://github.com/devall96/Unchained/issues/new/choose">report it</a>.</p>
     </div></div></div>
@@ -496,6 +507,15 @@
           <li><b>Choose your game files</b> and press PLAY, as on Windows.</li>
         </ol>
         <p class="fine">No FUSE on your system? Run it with <code>APPIMAGE_EXTRACT_AND_RUN=1</code>. Without a Vulkan driver, Unchained tells you which to install. Your data lives in <code>~/.local/share/Unchained</code>.</p>
+      </div></div></div>
+      <div class="frame" id="mac"><div class="tab">macOS</div><div class="box"><div class="in">
+        <p class="req">A Mac with Apple Silicon (M1 or newer)<br>macOS 14 Sonoma or newer<br>The compiler and MoltenVK are inside the app</p>
+        <ol class="steps">
+          <li><b>Open the zip</b> and move Unchained.app to Applications.</li>
+          <li><b>The first time</b>, macOS won't open it, as it isn't notarised yet: go to System Settings, Privacy &amp; Security, and choose Open Anyway.</li>
+          <li><b>Choose your game files</b> and press PLAY, as on Windows. Hold Option while opening Unchained to get the Configuration app again.</li>
+        </ol>
+        <p class="fine">Your data lives in <code>~/Library/Application Support/Unchained</code>. More in <a href="https://github.com/devall96/Unchained/blob/main/docs/macos.md">docs/macos.md</a>.</p>
       </div></div></div>
       <div class="frame dim" id="deck"><div class="tab">Steam Deck</div><div class="box"><div class="in">
         <p><b style="color:var(--white)">It should run, but nobody has tried yet.</b> SteamOS 3 is newer than the AppImage needs, the Deck's GPU has a Vulkan 1.3 driver and its controls appear as a controller.</p>
@@ -555,13 +575,13 @@
           <li>A faster release build; later, modern upscalers and frame generation.</li>
         </ul>
       </div></div></div>
-      <div class="frame dim"><div class="tab">macOS port</div><div class="box"><div class="in">
-        <span class="chip later">PLANNED</span>
+      <div class="frame"><div class="tab">macOS port</div><div class="box"><div class="in">
+        <span class="chip now">OUT NOW</span>
         <ul class="ticks">
-          <li><b>Graphics</b>: the Vulkan renderer on Apple's Metal through MoltenVK.</li>
-          <li><b>Window, input and sound</b> already go through SDL3, as on Linux.</li>
-          <li><b>The game's code</b> is portable C++, so a native Apple Silicon build looks possible, with Rosetta 2 as the fallback.</li>
-          <li><b>Still to do</b>: the Xbox memory mapping, the first-start build on macOS, the Configuration app, a signed and notarised app.</li>
+          <li><b>Native on Apple Silicon</b>: the game's code recompiled for arm64 on your Mac, no Rosetta.</li>
+          <li><b>Graphics</b>: the Vulkan renderer on Apple's Metal through MoltenVK, at Retina resolution.</li>
+          <li><b>Window, input and sound</b> through SDL3, as on Linux; the Configuration app included.</li>
+          <li><b>Still to do</b>: more Macs tested, and a signed and notarised app.</li>
         </ul>
       </div></div></div>
       <div class="frame dim"><div class="tab">Giving back</div><div class="box"><div class="in">
@@ -588,6 +608,7 @@
       <div class="tl"><div class="when">MON · MORNING</div><h3>The PC port</h3><p>Full resolution and real widescreen, FSR 1, the frame-time test suite, VSync modes, the shader cache, the HUD at the edges, presets, accessibility, the overlay, the Configuration app and setup, button prompts and clean UI edges.</p></div>
       <div class="tl"><div class="when">MON · EVENING</div><h3>Ready to share</h3><p>The in-game menu, the single-exe installer and a themed build window that goes straight into the game.</p></div>
       <div class="tl"><div class="when">TUE 17 NOV</div><h3>Linux and Vulkan</h3><p>The widescreen pop-in fixed, then the Linux port: a native Vulkan renderer for both systems, one AppImage, every window the same on Windows and Linux, Vulkan as the default, OG Graphics, and release 0.1.</p></div>
+      <div class="tl"><div class="when">DEC</div><h3>The Mac port</h3><p>A native Apple Silicon build: the Xbox's memory on 16 KB pages, the game's code built and linked on the player's Mac with its own clang, the Vulkan renderer on MoltenVK, and a Mac app for RecompLauncher.</p></div>
     </div>
     <div class="frame dim"><div class="tab">How it's tested</div><div class="box"><div class="in">
       <p>Every build is played on screen. Frames are captured from the renderer itself and compared with footage of the original. Performance is measured frame by frame (1% and 0.1% lows, hitches, stutter, pacing), never by an average fps. An automated suite replays scripted and recorded play sessions on both systems and both renderers.</p>
@@ -612,7 +633,7 @@
     <div class="cols">
       <div>
         <h4>UNCHAINED</h4>
-        <p>Release 0.1 for Windows and Linux. <a href="https://github.com/devall96/Unchained">Source on GitHub</a> · <a href="https://github.com/devall96/Unchained/releases">Releases</a> · <a href="https://github.com/devall96/Unchained/issues">Issues</a></p>
+        <p>Release 0.1.4 for Windows, Linux and macOS. <a href="https://github.com/devall96/Unchained">Source on GitHub</a> · <a href="https://github.com/devall96/Unchained/releases">Releases</a> · <a href="https://github.com/devall96/Unchained/issues">Issues</a></p>
         <p>Unchained's own code is MIT licensed. The licence covers Unchained only, never the game.</p>
       </div>
       <div>
