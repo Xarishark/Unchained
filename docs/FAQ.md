@@ -10,7 +10,11 @@ has one byte of `default.xbe` patched, the media check; Unchained sets it back a
 **What languages?** The USA release is English only (text and voices).
 
 **How do I set it up or change settings?** Run `Unchained.exe --configure` (a first run without the game's files
-opens it by itself): GAME FILES takes your disc image or folder, the other pages hold the settings.
+opens it by itself): GAME FILES takes your disc image or folder, the other pages hold the settings. On a Mac, hold
+Option while opening Unchained.app.
+
+**macOS won't open it.** Unchained isn't signed with a paid Apple developer account. Open System Settings → Privacy &
+Security and click Open Anyway (once). More in [macos.md](macos.md).
 
 **The first start takes a while.** The game's code is built for your PC once; later starts are quick.
 

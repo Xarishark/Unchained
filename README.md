@@ -1,6 +1,6 @@
 <p align="center"><img src="res/splash.png" alt="Unchained"></p>
 
-**Unchained** brings *Whiplash* (original Xbox, 2003) to **Windows and Linux** as a native PC port. It is a **static recompilation**: the game's Xbox code is translated ahead of time into a native program, so no emulator runs the game. On top of that sits what a good PC release should have: your screen's full resolution, real widescreen and ultrawide, a HUD at the screen's edges, AMD FSR 1, smooth frame pacing with no shader stutter on later starts, button prompts for the controller in your hands, an in-game settings menu and a Configuration app that sets everything up from **your own copy of the game**.
+**Unchained** brings *Whiplash* (original Xbox, 2003) to **Windows, Linux and macOS** (Apple Silicon) as a native port. It is a **static recompilation**: the game's Xbox code is translated ahead of time into a native program, so no emulator runs the game. On top of that sits what a good PC release should have: your screen's full resolution, real widescreen and ultrawide, a HUD at the screen's edges, AMD FSR 1, smooth frame pacing with no shader stutter on later starts, button prompts for the controller in your hands, an in-game settings menu and a Configuration app that sets everything up from **your own copy of the game**.
 
 <p align="center"><a href="https://recomplauncher.com/game/unchained"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a></p>
 
@@ -180,6 +180,16 @@ Whiplash turned out to be an unusual Xbox game, and the recompiler's runtime cou
 
 If your system has no FUSE, run it with `APPIMAGE_EXTRACT_AND_RUN=1`. Without a Vulkan 1.3 driver, Unchained tells you which one to install. Your data lives in `~/.local/share/Unchained`.
 
+### macOS
+
+**Needs:** a Mac with Apple Silicon (M1 or newer) and macOS 14 or newer. Nothing else to install: the compiler and the Vulkan driver (MoltenVK) come inside the app.
+
+1. Download **`unchained-<version>-macos-arm64.zip`** (56 MB) from the [latest release](https://github.com/devall96/Unchained/releases/latest), open it and move **Unchained.app** to Applications.
+2. **About the Mac warning:** Unchained isn't signed with an Apple developer account, so the first time macOS won't open it. Go to **System Settings → Privacy & Security** and click **Open Anyway**.
+3. Choose your disc image or game folder in the Configuration app, then press **PLAY**, as on Windows. Hold **Option** while opening Unchained to get the Configuration app again.
+
+Your data lives in `~/Library/Application Support/Unchained`. More in [docs/macos.md](docs/macos.md).
+
 ### Keys
 
 | Key | What it does |
@@ -294,6 +304,8 @@ The game's code is never in this repository: the build recompiles your own `defa
 `release.bat` lays out the release, makes the zip and the installer (`tools/installer`).
 
 **Linux:** clang, CMake, Ninja and the Vulkan and SDL3 build dependencies, then `cmake --preset linux-relwithdebinfo` and a build of `Unchained`. The release AppImage is made by `tools/appimage/release.sh`, in an Ubuntu 22.04 container with LLVM's own clang and lld bundled.
+
+**macOS:** the Xcode command line tools and `brew install cmake ninja molten-vk vulkan-loader`, then `cmake --preset macos-release` and a build of `Unchained`. The release zip is made by `tools/macos/package.sh`: see [docs/macos.md](docs/macos.md).
 
 `tools/tests/run_suite.py` is the frame-time suite (per-present times, 1% and 0.1% lows, hitches, stutter), on both systems. Contributions go to the `test` branch: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
