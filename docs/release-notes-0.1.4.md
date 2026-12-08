@@ -24,12 +24,12 @@ Thanks to the players who reported these through RecompLauncher.
 
 ## How it was tested
 
-Less than usual, so please report how it runs for you, including "it works". This release was built on GitHub, not on a PC with the game, and **the Windows files weren't played on Windows before release.**
+Less than usual, so please report how it runs for you, including "it works". This release was built on GitHub, not on a PC with the game, and **the Windows files weren't run on Windows before release.**
 
-- The Linux AppImage was set up from a Redump disc image on Ubuntu 26.04 (the game's code built in 10 seconds) and started to the title screen at a steady 60 fps.
+- **Linux, by script:** the AppImage attached here was run on Ubuntu 26.04 (AMD, Vulkan) with a Redump disc image. Setup built the game's code in 10 seconds. Then scripted controller input made a new profile, went through the opening and into the first level, where the characters stood and walked. Its screenshots were checked: the picture and the particle effects (the sparks around the characters) look right, the logs have no errors, nothing crashed, and it held 60 fps, with hitches only at loads and at the test's own screenshots. The first level built no new shaders when it was reached the first time. Nobody played it with a controller in hand.
+- **Windows:** built by GitHub and not started at all. It holds the same files as 0.1.3, built with Visual Studio 2022 this time.
 - The extract-xiso fix has a unit test: a patched copy comes back byte for byte as the original, and an untouched copy, any other byte at that spot or another release are left alone.
 - The frame pacing change was checked against a simulated display: no held frames at 144.1 Hz or 60.05 Hz, where 0.1.3 held one every 10 to 15 seconds. Not yet checked on a real 144 Hz screen.
-- The particle change hasn't been played yet.
 
 ## Known issues
 
