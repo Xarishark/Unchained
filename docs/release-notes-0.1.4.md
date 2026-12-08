@@ -26,6 +26,7 @@ Thanks to the players who reported these through RecompLauncher.
 
 Less than usual, so please report how it runs for you, including "it works". This release was built on GitHub, not on a PC with the game, and **the Windows files weren't played on Windows before release.**
 
+- The Linux AppImage was set up from a Redump disc image on Ubuntu 26.04 (the game's code built in 10 seconds) and started to the title screen at a steady 60 fps.
 - The extract-xiso fix has a unit test: a patched copy comes back byte for byte as the original, and an untouched copy, any other byte at that spot or another release are left alone.
 - The frame pacing change was checked against a simulated display: no held frames at 144.1 Hz or 60.05 Hz, where 0.1.3 held one every 10 to 15 seconds. Not yet checked on a real 144 Hz screen.
 - The particle change hasn't been played yet.
