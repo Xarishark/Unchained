@@ -25,6 +25,9 @@
 #include <wrl/client.h>
 #else
 #include <SDL3/SDL.h>
+#ifdef __APPLE__
+#include <CoreGraphics/CoreGraphics.h>  // (the modifier keys held at start)
+#endif
 #include <spawn.h>
 #include <unistd.h>
 extern char** environ;
@@ -1301,7 +1304,8 @@ bool StartBuild() {
 
 }  // namespace
 
-// GameInfo::launcher: the game at once when its files are there, else (or with --configure) the Configuration app.
+// GameInfo::launcher: the game at once when its files are there, else (or with --configure, or on macOS with Option
+// held) the Configuration app.
 // The release also has "Unchained Configuration.exe" (this executable under that name): it
 // always opens the app, and PLAY starts Unchained.exe beside it.
 bool UnchainedLauncher() {
@@ -1314,6 +1318,11 @@ bool UnchainedLauncher() {
 #ifndef _WIN32
     // Linux: "Unchained --configure" opens the app; its PLAY starts the game in this process
     bool configure = platform::HasArg(L"--configure");
+#ifdef __APPLE__
+    // macOS: an app opened from the Finder or a launcher gets no arguments; Option held while it opens is --configure
+    configure = configure ||
+                (CGEventSourceFlagsState(kCGEventSourceStateCombinedSessionState) & kCGEventFlagMaskAlternate) != 0;
+#endif
     bool present = !app::GameArg().empty() || launcher::GameFilesPresent();
     if (!configure && present) {
         if (!StartBuild()) return true;
