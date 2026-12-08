@@ -4,8 +4,8 @@
 *Whiplash* (USA): its disc image (`.iso`) or extracted files.
 
 **Which release?** Only the one whose `default.xbe` has SHA-1 `3ea30323cec5734ddd4d535b5a269786b6900dc4`. Another one
-is refused with a message naming what was found. The xiso-tool patched copy is a different file; use the untouched
-image.
+is refused with a message naming what was found. A copy made or rewritten with extract-xiso (or a tool built on it)
+has one byte of `default.xbe` patched, the media check; Unchained sets it back and runs that copy as the release.
 
 **What languages?** The USA release is English only (text and voices).
 

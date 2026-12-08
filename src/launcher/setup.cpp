@@ -93,6 +93,11 @@ void Run(fs::path source) {
         xbe.assign(std::istreambuf_iterator<char>(f), {});
     }
     std::string sha = app::Sha1(xbe);
+    if (sha != kImageSha1) {
+        // the release with extract-xiso's media check patch: the game sets the byte back and runs it (game_files.cpp)
+        std::vector<uint8_t> undone = xbe;
+        if (app::UndoXbeFixes(undone, app::kGame.xbe_fixes) && app::Sha1(undone) == kImageSha1) sha = kImageSha1;
+    }
     {
         std::lock_guard<std::mutex> lock(g_setup.lock);
         g_setup.found_sha1 = sha;

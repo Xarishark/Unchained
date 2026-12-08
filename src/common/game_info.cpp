@@ -1,6 +1,7 @@
 #include "app/app.h"
 #include "core/input.h"
 #include "core/log.h"
+#include "common/release.h"
 #include "common/version.h"
 
 #include <algorithm>
@@ -215,4 +216,5 @@ const app::GameInfo app::kGame = {
     .release_name = L"Unchained supports one Xbox release of Whiplash: the one whose default.xbe has the SHA-1 below.",
     .texture_edits = PromptsEdits,        // the font's button glyphs for the device in use (prompts.cpp)
     .texture_image = PromptsImage,
+    .xbe_fixes = {unchained::kXisoMediaPatch},  // an xiso-patched copy runs as the release, its byte set back
 };
