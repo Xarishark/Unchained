@@ -122,9 +122,66 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  macos:
+    name: macOS (Apple Silicon zip)
+    needs: check
+    # macos-15: arm64, the Xcode command line tools; Homebrew for cmake, ninja and MoltenVK (built for macOS 12+,
+    # shipped as it is). The clang, ld64.lld and Vulkan loader the app carries are built from pinned sources for
+    # macOS 14 (tools/macos/build_llvm.sh, build_vulkan_loader.sh) and kept in the cache: the first build of LLVM takes
+    # most of an hour on a runner.
+    runs-on: macos-15
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: cmake, ninja and MoltenVK
+        run: brew install cmake ninja molten-vk
+      - uses: actions/cache@v4
+        with:
+          path: out/llvm-macos
+          key: llvm-macos-${{ hashFiles('tools/macos/build_llvm.sh') }}
+      - uses: actions/cache@v4
+        with:
+          path: out/vulkan-macos
+          key: vulkan-macos-${{ hashFiles('tools/macos/build_vulkan_loader.sh') }}
+      - name: clang and ld64.lld for the app (cached)
+        run: |
+          [ -x out/llvm-macos/clang ] || tools/macos/build_llvm.sh out/llvm-macos
+          rm -rf out/llvm-macos/work  # (the sources and build folder: only the two programs are kept)
+      - name: The Vulkan loader for the app (cached)
+        run: |
+          [ -f out/vulkan-macos/libvulkan.1.dylib ] || tools/macos/build_vulkan_loader.sh out/vulkan-macos
+          rm -rf out/vulkan-macos/work
+      - name: Guest memory on 16 KB pages
+        run: |
+          clang++ -std=c++20 -O2 -I sdk/runtime sdk/tools/tests/memory_test.cpp sdk/runtime/kernel/memory.cpp -o "$RUNNER_TEMP/memory_test"
+          "$RUNNER_TEMP/memory_test"
+      - name: tools/macos/package.sh (from metadata/game, no assets)
+        run: tools/macos/package.sh ${{ needs.check.outputs.version }}
+      - name: The app starts on a Mac that did not build it
+        run: |
+          # no game given: --prepare ends with 3 ("couldn't find your copy") once the app, its libraries and its
+          # settings have loaded
+          app="out/release/unchained-${{ needs.check.outputs.version }}-macos-arm64/Unchained.app"
+          codesign --verify --strict "$app"
+          mkdir -p "$RUNNER_TEMP/rl-data"
+          set +e
+          env -i HOME="$RUNNER_TEMP" PATH=/usr/bin:/bin RECOMPLAUNCHER_DATA="$RUNNER_TEMP/rl-data" "$app/Contents/MacOS/Unchained" --prepare
+          code=$?
+          set -e
+          [ "$code" = 3 ] || { echo "::error::--prepare without a game ended with $code, not 3"; exit 1; }
+          codesign --verify --strict "$app"  # (and nothing was written into it)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: out/release/unchained-${{ needs.check.outputs.version }}-macos-arm64.zip
+          if-no-files-found: error
+          retention-days: 14
+
   package:
     name: Checksums, checks and the draft release
-    needs: [check, windows, linux]
+    needs: [check, windows, linux, macos]
     runs-on: ubuntu-latest
     permissions:
       contents: write  # only for the draft release
@@ -145,13 +202,14 @@ jobs:
           mkdir -p ../look/zip && unzip -q "Unchained-$VERSION-Windows-x64.zip" -d ../look/zip
           chmod +x "Unchained-$VERSION-Linux-x86_64.AppImage"
           (cd ../look && "$GITHUB_WORKSPACE/dist/Unchained-$VERSION-Linux-x86_64.AppImage" --appimage-extract >/dev/null)
+          mkdir -p ../look/macos && unzip -q "unchained-$VERSION-macos-arm64.zip" -d ../look/macos
           cd ../look
           # no game files and no game code: a disc image, an xbe, the recompiled code library or its sources
-          if find . -type f | grep -Ei '\.(iso|xiso|xbe)$|/Unchained\.dll$|/libUnchained\.so$|x86_recomp|x86_func_mapping|/generated/'; then
+          if find . -type f | grep -Ei '\.(iso|xiso|xbe)$|/Unchained\.dll$|/libUnchained\.(so|dylib)$|x86_recomp|x86_func_mapping|/generated/'; then
             echo "::error::Game files or game code are in the release files."; exit 1
           fi
-          # no paths from a person's PC (the runners' own build paths are /home/runner and D:\a)
-          if grep -rlaE 'C:\\Users\\|/home/[a-z]' . | xargs -r grep -laE 'C:\\Users\\|/home/[^r]' ; then
+          # no paths from a person's PC (the runners' own build paths are /home/runner, /Users/runner and D:\a)
+          if grep -rlaE 'C:\\Users\\|/home/[a-z]|/Users/[a-z]' . | xargs -r grep -laE 'C:\\Users\\|/home/[^r]|/Users/[^r]' ; then
             echo "::error::A path from a person's PC is in the release files."; exit 1
           fi
           echo "No game files, no game code, no personal paths."
@@ -171,7 +229,7 @@ jobs:
         run: |
           cd dist
           sha256sum "Unchained-$VERSION-Windows-x64-Setup.exe" "Unchained-$VERSION-Windows-x64.zip" \
-            "Unchained-$VERSION-Linux-x86_64.AppImage" > SHA256SUMS.txt
+            "Unchained-$VERSION-Linux-x86_64.AppImage" "unchained-$VERSION-macos-arm64.zip" > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
@@ -189,5 +247,5 @@ jobs:
           gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "Unchained $VERSION" \
             --notes-file "docs/release-notes-$VERSION.md" \
             dist/Unchained-$VERSION-Windows-x64-Setup.exe dist/Unchained-$VERSION-Windows-x64.zip \
-            dist/Unchained-$VERSION-Linux-x86_64.AppImage dist/SHA256SUMS.txt
+            dist/Unchained-$VERSION-Linux-x86_64.AppImage dist/unchained-$VERSION-macos-arm64.zip dist/SHA256SUMS.txt
           echo "Draft release v$VERSION made. Publish it by hand on GitHub once it's checked."
