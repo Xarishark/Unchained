@@ -81,7 +81,9 @@ jobs:
     # Ubuntu 22.04 (glibc 2.35), what tools/appimage/release.sh's container is, so the AppImage runs on the same systems
     runs-on: ubuntu-22.04
     env:
-      LLVM_VERSION: 19.1.7
+      # 0.1.3's: its official Linux build's ld.lld needs no libxml2 (19.1.7's wants libxml2.so.2, which newer
+      # systems such as Ubuntu 26.04 no longer have, so the first-start link failed there)
+      LLVM_VERSION: 23.1.5
     steps:
       - uses: actions/checkout@v4
         with:
@@ -153,6 +155,18 @@ jobs:
             echo "::error::A path from a person's PC is in the release files."; exit 1
           fi
           echo "No game files, no game code, no personal paths."
+      - name: The AppImage's programs need only libraries every system has
+        run: |
+          # glibc, libstdc++, libgcc_s, zlib and zstd; anything else (libxml2.so.2 was one) is missing on some systems
+          allowed='^(libc|libm|libdl|libpthread|librt|ld-linux-x86-64|libstdc\+\+|libgcc_s|libz|libzstd)\.so'
+          bad=0
+          for bin in look/squashfs-root/usr/bin/Unchained look/squashfs-root/usr/bin/compiler/clang \
+                     look/squashfs-root/usr/bin/compiler/ld.lld look/squashfs-root/usr/bin/compiler/xbe_recomp; do
+            for lib in $(readelf -d "$bin" | sed -n 's/.*NEEDED.*\[\(.*\)\]/\1/p'); do
+              echo "$lib" | grep -Eq "$allowed" || { echo "::error::$(basename "$bin") needs $lib"; bad=1; }
+            done
+          done
+          exit $bad
       - name: SHA256SUMS.txt
         run: |
           cd dist
