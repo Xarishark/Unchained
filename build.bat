@@ -15,8 +15,18 @@ set "VSINST=%PF86%\Microsoft Visual Studio\Installer"
 set "VSWHERE=%VSINST%\vswhere.exe"
 set "OUT=%CD%\out\build\release"
 
-if not exist assets\%GAME_XBE% goto :nogame
-call :checkxbe || goto :fail
+rem Without the game's files: the executable alone, from the metadata checked in (metadata\game, written once by
+rem tools\metadata\make_metadata.py: addresses, names, hooks, imports and the xbe's SHA-1, nothing of the game). That is
+rem all a release needs, so CI builds releases this way; the game's code is built on the player's PC.
+set "FROM_METADATA=OFF"
+if not exist assets\%GAME_XBE% if exist metadata\game\xbe.sha1 set "FROM_METADATA=ON"
+if "%FROM_METADATA%"=="ON" (
+    echo   No assets\%GAME_XBE%: building the executable from metadata\game, without the game.
+    echo.
+) else (
+    if not exist assets\%GAME_XBE% goto :nogame
+    call :checkxbe || goto :fail
+)
 
 rem toolchain
 echo [1/3] Toolchain
@@ -44,7 +54,8 @@ for /f "tokens=*" %%v in ('clang++ --version ^| findstr /i version') do echo    
 
 rem symbols
 echo [2/3] XDK symbols
-cmake --preset release >nul || goto :fail
+cmake --preset release -DXBE_FROM_METADATA=%FROM_METADATA% >nul || goto :fail
+if "%FROM_METADATA%"=="ON" echo       not needed without the game && goto :game
 findstr /b /l /c:"[symbols]" config\game.toml >nul 2>nul && echo       config\game.toml already written && goto :game
 cmake --build out\build\release --target xbe_symbols >nul || goto :fail
 rem the configure step wrote where the SDK is
@@ -56,7 +67,8 @@ if not exist config mkdir config
 rem game
 :game
 echo [3/3] Game code
-echo       first build recompiles %GAME_XBE%, expect 30 to 90 minutes ...
+if "%FROM_METADATA%"=="ON" (echo       none: the executable only, the player's PC builds the game's code) else (
+echo       first build recompiles %GAME_XBE%, expect 30 to 90 minutes ...)
 cmake --build out\build\release || goto :fail
 
 echo.

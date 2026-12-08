@@ -29,3 +29,9 @@ settings.toml
 
 # local analysis output derived from the XBE (Ghidra PE, RTTI dumps)
 /analysis/
+
+# never in the repo: disc images and xbe files (metadata/ is the only thing taken from a copy of the game)
+*.iso
+*.xbe
+*.xiso
+__pycache__/
