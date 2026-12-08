@@ -1,0 +1,179 @@
+# Builds Unchained's release files on GitHub, with no game files anywhere: the executables are built from
+# metadata/game (names, addresses, hooks, imports and the xbe's SHA-1, checked by tools/metadata/check_metadata.py),
+# as build.bat and tools/appimage/release.sh do when there is no assets/default.xbe. The game's code is built on each
+# player's PC from their own copy, as always.
+#
+# Started by hand only (Actions > Release build > Run workflow). The files stay as the run's artifacts, or with
+# "draft_release" ticked go to a DRAFT release for the version in src/common/version.h, with
+# docs/release-notes-<version>.md as its notes. A draft is seen by the repo's owner only; publishing it is done by
+# hand on GitHub. This workflow never publishes a release or pushes a tag.
+name: Release build
+
+on:
+  workflow_dispatch:
+    inputs:
+      draft_release:
+        description: "Upload the files to a draft release (unticked: artifacts only)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-build
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check (no game files, metadata only)
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - name: Nothing of the game is in the repo
+        run: |
+          if git ls-files | grep -Ei '\.(iso|xiso|xbe)$|(^|/)(assets|generated)/'; then
+            echo "::error::Game files are checked in. Take them out first."; exit 1
+          fi
+      - name: metadata/game holds metadata only
+        run: python3 tools/metadata/check_metadata.py metadata/game
+      - id: version
+        name: Version and release notes
+        run: |
+          version=$(sed -n 's/.*kUnchainedVersion = "\([^"]*\)".*/\1/p' src/common/version.h)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          test -f "docs/release-notes-$version.md" || { echo "::error::docs/release-notes-$version.md is missing"; exit 1; }
+          echo "Unchained $version"
+
+  windows:
+    name: Windows (zip and installer)
+    needs: check
+    # windows-2022: Visual Studio 2022 with the C++ workload and its Clang tools, NSIS, 7-Zip and Python
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Pillow for the installer's art
+        run: py -3 -m pip install --quiet pillow
+      - name: build.bat (from metadata/game, no assets)
+        shell: cmd
+        run: build.bat
+      - name: release.bat
+        shell: cmd
+        run: release.bat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            Unchained-${{ needs.check.outputs.version }}-Windows-x64.zip
+            Unchained-${{ needs.check.outputs.version }}-Windows-x64-Setup.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  linux:
+    name: Linux (AppImage)
+    needs: check
+    # Ubuntu 22.04 (glibc 2.35), what tools/appimage/release.sh's container is, so the AppImage runs on the same systems
+    runs-on: ubuntu-22.04
+    env:
+      LLVM_VERSION: 19.1.7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: SDL3's build libraries and squashfs-tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build squashfs-tools pkg-config \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxtst-dev libxfixes-dev \
+            libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev libegl1-mesa-dev libgl1-mesa-dev \
+            libpipewire-0.3-dev libpulse-dev libasound2-dev libudev-dev libdbus-1-dev libibus-1.0-dev
+      - name: LLVM's Linux release (the compiler here, and the clang and lld the AppImage carries)
+        run: |
+          name=LLVM-$LLVM_VERSION-Linux-X64
+          curl -sSfL -o llvm.tar.xz "https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM_VERSION/$name.tar.xz"
+          sha256sum llvm.tar.xz
+          mkdir -p "$RUNNER_TEMP/llvm" && tar -xJf llvm.tar.xz -C "$RUNNER_TEMP/llvm" --strip-components=1 && rm llvm.tar.xz
+          echo "$RUNNER_TEMP/llvm/bin" >> "$GITHUB_PATH"
+      - name: The AppImage runtime
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/runtime-x86_64" https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64
+          sha256sum "$RUNNER_TEMP/runtime-x86_64"
+      - name: Build (from metadata/game, no assets)
+        run: |
+          clang --version | head -1
+          cmake --preset linux-portable -DXBE_FROM_METADATA=ON
+          cmake --build out/build/linux-portable
+      - name: AppImage
+        run: |
+          VERSION=${{ needs.check.outputs.version }} LLVM_DIR="$RUNNER_TEMP/llvm" sh tools/appimage/build_appimage.sh \
+            out/build/linux-portable "$RUNNER_TEMP/runtime-x86_64" "Unchained-${{ needs.check.outputs.version }}-Linux-x86_64.AppImage"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: Unchained-${{ needs.check.outputs.version }}-Linux-x86_64.AppImage
+          if-no-files-found: error
+          retention-days: 14
+
+  package:
+    name: Checksums, checks and the draft release
+    needs: [check, windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # only for the draft release
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Nothing of the game, and no personal paths, in the files
+        run: |
+          cd dist
+          ls -l
+          mkdir -p ../look/zip && unzip -q "Unchained-$VERSION-Windows-x64.zip" -d ../look/zip
+          chmod +x "Unchained-$VERSION-Linux-x86_64.AppImage"
+          (cd ../look && "$GITHUB_WORKSPACE/dist/Unchained-$VERSION-Linux-x86_64.AppImage" --appimage-extract >/dev/null)
+          cd ../look
+          # no game files and no game code: a disc image, an xbe, the recompiled code library or its sources
+          if find . -type f | grep -Ei '\.(iso|xiso|xbe)$|/Unchained\.dll$|/libUnchained\.so$|x86_recomp|x86_func_mapping|/generated/'; then
+            echo "::error::Game files or game code are in the release files."; exit 1
+          fi
+          # no paths from a person's PC (the runners' own build paths are /home/runner and D:\a)
+          if grep -rlaE 'C:\\Users\\|/home/[a-z]' . | xargs -r grep -laE 'C:\\Users\\|/home/[^r]' ; then
+            echo "::error::A path from a person's PC is in the release files."; exit 1
+          fi
+          echo "No game files, no game code, no personal paths."
+      - name: SHA256SUMS.txt
+        run: |
+          cd dist
+          sha256sum "Unchained-$VERSION-Windows-x64-Setup.exe" "Unchained-$VERSION-Windows-x64.zip" \
+            "Unchained-$VERSION-Linux-x86_64.AppImage" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: dist/*
+          retention-days: 14
+      - name: Draft release (never published here)
+        if: inputs.draft_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "::error::A release v$VERSION exists already. Delete the old draft on GitHub, then run again."; exit 1
+          fi
+          gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "Unchained $VERSION" \
+            --notes-file "docs/release-notes-$VERSION.md" \
+            dist/Unchained-$VERSION-Windows-x64-Setup.exe dist/Unchained-$VERSION-Windows-x64.zip \
+            dist/Unchained-$VERSION-Linux-x86_64.AppImage dist/SHA256SUMS.txt
+          echo "Draft release v$VERSION made. Publish it by hand on GitHub once it's checked."
