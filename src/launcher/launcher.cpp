@@ -283,6 +283,12 @@ bool g_shot_now = false;        // this frame's
 void Present() {
     SDL_SetRenderDrawColor(g_renderer, 5, 22, 24, 255);
     SDL_RenderClear(g_renderer);
+#ifdef __APPLE__
+    // a Retina window has two pixels a point: this ImGui's backend scales the clip rectangles to pixels but not the
+    // geometry (everything drawn at half size, widgets clipped away), unless the renderer is scaled already
+    const ImVec2 fb = ImGui::GetDrawData()->FramebufferScale;
+    SDL_SetRenderScale(g_renderer, fb.x, fb.y);
+#endif
     ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), g_renderer);
     // the frame as drawn, before it is presented (after, the back buffer's contents are undefined)
     if (g_shot_now) {
@@ -323,11 +329,18 @@ ImFont* g_term = nullptr;
 ImFont* g_head = nullptr;
 ImFont* g_word = nullptr;
 
+// macOS: the window's pixels per point (2 on a Retina screen), where sizes are in points: the fonts are made at
+// that many pixels and drawn back at their size, so text is sharp
+float g_font_px = 1;
+
+// a font's size where it is drawn (its FontSize is in the pixels it was made at)
+float FontPx(const ImFont* f) { return f->FontSize / g_font_px; }
+
 // bold: the semibold face, for headings
 ImFont* LoadFont(const wchar_t* file, float size, bool bold = false) {
     fs::path path = fonts::File(file, bold);  // the bundled stand-in (common/fonts.cpp)
     if (path.empty()) return nullptr;
-    return ImGui::GetIO().Fonts->AddFontFromFileTTF(path.string().c_str(), size * g_dpi);
+    return ImGui::GetIO().Fonts->AddFontFromFileTTF(path.string().c_str(), size * g_dpi * g_font_px);
 }
 
 void LoadFonts() {
@@ -341,6 +354,7 @@ void LoadFonts() {
     g_word = LoadFont(L"impact.ttf", 120);
     if (!g_word) g_word = g_head;
     io.FontDefault = g_body;
+    io.FontGlobalScale = 1 / g_font_px;
 }
 
 // ---- drawing: the lab's frames and words
@@ -367,7 +381,7 @@ void Word(ImDrawList* dl, ImFont* font, float size, ImVec2 at, const char* text,
 
 // the game's menu frame: a tab with a slanted right edge on top, the box's top right corner cut off
 void Frame(ImDrawList* dl, ImVec2 a, ImVec2 b, const char* tab, ImFont* font) {
-    float cut = S(18), th = S(26), tw = font->CalcTextSizeA(font->FontSize, 1e9f, 0, tab).x + S(40);
+    float cut = S(18), th = S(26), tw = font->CalcTextSizeA(FontPx(font), 1e9f, 0, tab).x + S(40);
     ImVec2 box[] = {{a.x, a.y + th}, {b.x - cut, a.y + th}, {b.x, a.y + th + cut}, {b.x, b.y}, {a.x, b.y}};
     dl->AddConvexPolyFilled(box, 5, kPanel);
     dl->AddPolyline(box, 5, kGreen, ImDrawFlags_Closed, S(2));
@@ -375,7 +389,7 @@ void Frame(ImDrawList* dl, ImVec2 a, ImVec2 b, const char* tab, ImFont* font) {
                   {a.x + S(10) + tw, a.y + S(14)}, {a.x + S(10) + tw, a.y + th}};
     dl->AddConvexPolyFilled(t, 5, Rgba(57, 242, 138, 60));
     dl->AddPolyline(t, 5, kGreen, 0, S(2));
-    dl->AddText(font, font->FontSize, ImVec2(a.x + S(22), a.y + S(2)), kGreen, tab);
+    dl->AddText(font, FontPx(font), ImVec2(a.x + S(22), a.y + S(2)), kGreen, tab);
 }
 
 // the room: teal, a faint grid and the terminal's scanlines
@@ -896,10 +910,10 @@ void Style() {
 // The header the app's pages and the build screen share: the name as a big word, the caption, the version.
 void Header(ImDrawList* bg, ImVec2 size, const char* caption) {
     Word(bg, g_head, S(64), ImVec2(S(36), S(14)), "UNCHAINED");
-    bg->AddText(g_term, g_term->FontSize, ImVec2(S(44), S(86)), kGreen, caption);
+    bg->AddText(g_term, FontPx(g_term), ImVec2(S(44), S(86)), kGreen, caption);
     std::string corp_text = std::string("RELEASE TERMINAL  -  BUILD ") + kUnchainedVersion;
-    float cw = g_term->CalcTextSizeA(g_term->FontSize, 1e9f, 0, corp_text.c_str()).x;
-    bg->AddText(g_term, g_term->FontSize, ImVec2(size.x - cw - S(36), S(30)), kGreenDim, corp_text.c_str());
+    float cw = g_term->CalcTextSizeA(FontPx(g_term), 1e9f, 0, corp_text.c_str()).x;
+    bg->AddText(g_term, FontPx(g_term), ImVec2(size.x - cw - S(36), S(30)), kGreenDim, corp_text.c_str());
     bg->AddLine(ImVec2(S(36), S(114)), ImVec2(size.x - S(36), S(114)), kGreenDim, S(1));
 }
 
@@ -1078,6 +1092,9 @@ bool Run(bool first_run, bool build_only) {
         SDL_SetRenderVSync(g_renderer, 1);
         IMGUI_CHECKVERSION();
         ImGui::CreateContext();
+#ifdef __APPLE__
+        g_font_px = std::max(1.0f, SDL_GetWindowPixelDensity(g_window));
+#endif
         ImGui::GetIO().IniFilename = nullptr;
         ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard | ImGuiConfigFlags_NavEnableGamepad;
         LoadFonts();
