@@ -13,19 +13,20 @@
 > **Made with AI.** Every line of Unchained's own code, its changes to the recompiler's runtime, the tests, the art and this page were written or made by Claude, Anthropic's AI, through Claude Code. A human, [devall96](https://github.com/devall96), came up with the idea, directs it and plays every build, but no human reviews the code line by line. [Who did what](#who-did-what) has the details. If you don't want to run code written that way, don't run this. As with anything on the internet, you run it at your own risk.
 
 > [!WARNING]
-> **Early: version 0.1, tested on one PC.** The opening levels (the training lab and the lobby around it) have been played through on Windows and Linux; the rest of the game hasn't been played on Unchained yet. Everything so far has been tested on a single AMD desktop. That's why [testers are wanted](#-testers-wanted). Keep a copy of saves you care about (Unchained also backs them up by itself at every start).
+> **Early: version 0.1.3.** The opening levels (the training lab and the lobby around it) have been played through on Windows and Linux; the rest of the game hasn't been played through on Unchained yet. Players have reported it running on Windows PCs with NVIDIA graphics (from a GTX 1650 Ti to an RTX 5090) and on a laptop with Intel graphics, but Linux has only been played on one AMD desktop and nobody has tried a Steam Deck yet. That's why [testers are still wanted](#-testers-wanted). Keep a copy of saves you care about (Unchained also backs them up by itself at every start).
 
 > [!NOTE]
 > **Not official.** Unchained is a fan project. It isn't made by, affiliated with or endorsed by Crystal Dynamics, Eidos, Square Enix, Embracer Group or Microsoft, or by the authors of the recompiler it's built on. Please [open an issue here](https://github.com/devall96/Unchained/issues) for Unchained problems.
 
 ## 🧪 Testers wanted
 
-So far Unchained has run on exactly one computer: an AMD Ryzen 7 7800X3D with a Radeon RX 9070 XT, on Windows 11 and on Ubuntu 26.04. That says very little about how it does on yours, so if you own the game and have an evening, you'd help a lot. Hardware it has **never** seen:
+Unchained is made and tested on one computer: an AMD Ryzen 7 7800X3D with a Radeon RX 9070 XT, on Windows 11 and on Ubuntu 26.04. Since the first release, players have sent reports through [RecompLauncher](https://recomplauncher.com/game/unchained) from Windows PCs with NVIDIA graphics (GTX 1650 Ti, RTX 2080, 3060, 3080, 4070 Ti, 5060 Ti and 5090) and from a laptop with Intel HD 620 graphics. Thank you! Most say it plays great; one sees small graphical hiccups now and then, one sees some jitter when looking around on the Intel laptop, and one can't get the first-start build to finish yet. If you own the game and have an evening, you'd still help a lot. Hardware nobody has reported on yet:
 
-- **NVIDIA graphics** (any generation) and **Intel graphics** (Arc and integrated). The new Vulkan renderer has only met AMD's drivers.
+- **Intel Arc** and other **integrated graphics** (AMD and newer Intel).
 - **Steam Deck** and other PC handhelds (ROG Ally, Legion Go…). The Linux release *should* run on a Deck (see [Steam Deck](#steam-deck)), but nobody has tried it.
-- **Laptops**, older or slower PCs, and **other Linux distros and desktops** (the AppImage has only reached the title screen in Ubuntu 24.04, Fedora and Arch containers on the same PC).
-- **Controllers** other than an Xbox pad: DualSense, DualShock 4, Switch Pro, 8BitDo and generic pads.
+- **Linux on any other PC**, and **other Linux distros and desktops** (the AppImage has only been played on Ubuntu 26.04, and has reached the title screen in Ubuntu 24.04, Fedora and Arch containers, all on the same PC).
+- **Older or slower PCs**, and more laptops.
+- **Controllers** other than an Xbox pad or a DualSense: DualShock 4, Switch Pro, 8BitDo and more generic pads (0.1.3 reads generic DirectInput pads, and one has been reported working so far).
 - **Ultrawide** (21:9, 32:9), **16:10**, high refresh rate and **VRR** (G-Sync / FreeSync) screens, multi-monitor setups.
 
 **How to help:**
@@ -65,7 +66,7 @@ The Configuration app, which sets the game up from your own copy and holds every
 
 ## Where it's at
 
-Unchained started on **Sunday 15 November 2026** from the recompiler's game template. Two days later it plays the opening levels with sound, saves and controls on Windows and Linux, and about two thirds of the PC features on its list are in.
+Unchained started on **Sunday 15 November 2026** from the recompiler's game template. Two days later, on 17 November, version 0.1 played the opening levels with sound, saves and controls on Windows and Linux. It's now on **0.1.3** (1 December), which added RecompLauncher support, kept Linux saves and settings in RecompLauncher's own data folder and made generic controllers work. The opening levels are still the only part played through, and about two thirds of the PC features on its list are in.
 
 PC features from [docs/TODO.md](docs/TODO.md) (started items count half; the full status is in [docs/STATUS.md](docs/STATUS.md)):
 
@@ -87,7 +88,7 @@ PC features from [docs/TODO.md](docs/TODO.md) (started items count half; the ful
 | The rest of the game | ❓ Not played on Unchained yet: [please help](#-testers-wanted) |
 | Music and sound effects | ✅ Work |
 | Spoken dialogue | ⚠️ Some lines don't play yet (see [Known issues](#known-issues)) |
-| Windows (Vulkan, with Direct3D 12 as the fallback) | ✅ Tested on one AMD PC |
+| Windows (Vulkan, with Direct3D 12 as the fallback) | ✅ Tested on one AMD PC; players report it on NVIDIA (GTX 1650 Ti to RTX 5090) and Intel HD 620 |
 | Linux (one AppImage, Vulkan) | ✅ Tested on Ubuntu 26.04; reaches the title in Ubuntu 24.04, Fedora and Arch containers |
 | Steam Deck | ❓ Should work, untested |
 | macOS | 🗺️ [On the roadmap](#macos-port) |
